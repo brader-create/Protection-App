@@ -5,10 +5,13 @@ import DocumentUpload from './components/DocumentUpload';
 import ResultsPanel from './components/ResultsPanel';
 import SettingsPanel from './components/SettingsPanel';
 import { ChristmasBackdrop, ChristmasLights, ChristmasCountdown, SantaHat, ToggleLights, WinterScene } from './components/ChristmasDecor';
+import {
+  NewYearBackdrop, NewYearLights, NewYearClock, NewYearCountdown, PartyHat, ToggleSparkles, NewYearScene,
+} from './components/NewYearDecor';
 import { calculateAll } from './utils/calculator';
 import { warmPdfEngine } from './utils/pdfEngine';
 import { WARRANTY_YEARS } from './data/warrantyPricing';
-import { loadSettings, saveSettings, DEFAULT_SETTINGS } from './utils/displaySettings';
+import { loadSettings, saveSettings, DEFAULT_SETTINGS, SEASONAL_THEMES } from './utils/displaySettings';
 
 export default function App() {
   const [appliances, setAppliances] = useState([]);
@@ -24,10 +27,16 @@ export default function App() {
   const [lightMode, setLightMode] = useState(() => {
     try { return localStorage.getItem('wlc-theme') === 'light'; } catch { return false; }
   });
-  // The Christmas theme, over either dark or light mode. Looks only: pricing
-  // is the same either way.
-  const [christmas, setChristmas] = useState(() => {
-    try { return localStorage.getItem('wlc-christmas') === 'on'; } catch { return false; }
+  // Whether the seasonal theme chosen in settings is on, over either dark or
+  // light mode. Looks only: pricing is the same either way. (Remembers the
+  // old Christmas-only switch too.)
+  const [seasonOn, setSeasonOn] = useState(() => {
+    try {
+      const saved = localStorage.getItem('wlc-seasonal') ?? localStorage.getItem('wlc-christmas');
+      return saved === 'on';
+    } catch {
+      return false;
+    }
   });
 
   // Progressive results: built year-by-year
@@ -53,6 +62,8 @@ export default function App() {
 
   function updateSetting(key, value) {
     setSettings((prev) => ({ ...prev, [key]: value }));
+    // Picking a seasonal theme shows it.
+    if (key === 'seasonalTheme') setSeasonOn(true);
     // Simple hides the Save 3% switch, so it can't be left on out of sight.
     if (key === 'homeMode' && value === 'simple' && save3Active) turnOffSave3();
   }
@@ -90,14 +101,26 @@ export default function App() {
     try { localStorage.setItem('wlc-theme', lightMode ? 'light' : 'dark'); } catch {}
   }, [lightMode]);
 
+  // The seasonal theme on show, if any, as a class on the page: 'christmas' or
+  // 'newyear'.
+  const seasonTheme = SEASONAL_THEMES.find((theme) => theme.key === settings.seasonalTheme) ?? SEASONAL_THEMES[0];
+  const activeSeason = seasonOn ? seasonTheme.key : null;
+  const christmas = activeSeason === 'christmas';
+  const newYear = activeSeason === 'newyear';
+
   useEffect(() => {
-    document.documentElement.classList.toggle('christmas', christmas);
+    for (const theme of SEASONAL_THEMES) {
+      document.documentElement.classList.toggle(theme.key, theme.key === activeSeason);
+    }
+  }, [activeSeason]);
+
+  useEffect(() => {
     try {
-      localStorage.setItem('wlc-christmas', christmas ? 'on' : 'off');
+      localStorage.setItem('wlc-seasonal', seasonOn ? 'on' : 'off');
     } catch {
       // Storage can be unavailable; the theme still applies for this visit.
     }
-  }, [christmas]);
+  }, [seasonOn]);
 
   // Separate memos so pregenerate doesn't cause re-renders when save3 is off
   const normalResults = useMemo(() => {
@@ -301,13 +324,16 @@ export default function App() {
   return (
     <div className="min-h-screen relative" style={{ backgroundColor: 'var(--bg-base)' }}>
       {christmas && <ChristmasBackdrop />}
+      {newYear && <NewYearBackdrop />}
       {/* Header */}
       <header className="app-header border-b backdrop-blur-sm sticky top-0 z-50" style={{ borderColor: 'var(--border-main)', backgroundColor: 'var(--bg-base)' }}>
         {christmas && <ChristmasLights />}
+        {newYear && <NewYearLights />}
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="app-logo relative w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-600/20">
               {christmas && <SantaHat />}
+              {newYear && <PartyHat />}
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
@@ -326,18 +352,26 @@ export default function App() {
             </div>
           </div>
 
+          {/* New Year's: the countdown, in the middle on wide screens */}
+          {newYear && (
+            <div className="hidden lg:flex flex-1 justify-center px-4 min-w-0">
+              <NewYearClock />
+            </div>
+          )}
+
           <div className="flex items-center gap-2">
-          {/* Christmas theme */}
+          {/* The seasonal theme chosen in settings, on or off */}
           <button
-            onClick={() => setChristmas(!christmas)}
-            className={`christmas-toggle p-2.5 rounded-xl transition-all duration-200 hover:scale-105 ${christmas ? 'christmas-toggle-on' : 'christmas-toggle-idle'}`}
-            style={christmas ? undefined : { background: 'var(--bg-card-inner)', border: '1px solid var(--border-main)' }}
-            title={christmas ? 'Turn off the Christmas theme' : 'Christmas theme'}
-            aria-pressed={christmas}
+            onClick={() => setSeasonOn(!seasonOn)}
+            className={`season-toggle p-2.5 rounded-xl transition-all duration-200 hover:scale-105 ${seasonOn ? 'season-toggle-on' : 'season-toggle-idle'}`}
+            style={seasonOn ? undefined : { background: 'var(--bg-card-inner)', border: '1px solid var(--border-main)' }}
+            title={seasonOn ? `Turn off the ${seasonTheme.label} theme` : `${seasonTheme.label} theme`}
+            aria-pressed={seasonOn}
           >
-            {!christmas && <ToggleLights />}
-            <span className="block w-5 h-5 text-[17px] leading-5 text-center" aria-hidden="true">🎄</span>
-            <span className="sr-only">Christmas theme</span>
+            {!seasonOn && seasonTheme.key === 'christmas' && <ToggleLights />}
+            {!seasonOn && seasonTheme.key === 'newyear' && <ToggleSparkles />}
+            <span className="block w-5 h-5 text-[17px] leading-5 text-center" aria-hidden="true">{seasonTheme.icon}</span>
+            <span className="sr-only">{seasonTheme.label} theme</span>
           </button>
 
           <button
@@ -371,6 +405,12 @@ export default function App() {
           </button>
           </div>
         </div>
+        {/* New Year's: the countdown on its own line on narrower screens */}
+        {newYear && (
+          <div className="lg:hidden flex justify-center pb-2 -mt-1 px-4">
+            <NewYearCountdown />
+          </div>
+        )}
       </header>
 
       {settingsOpen && (
@@ -380,6 +420,8 @@ export default function App() {
           onReset={resetSettings}
           onClose={() => setSettingsOpen(false)}
           essentialCount={essentialIds.size}
+          seasonOn={seasonOn}
+          onToggleSeason={() => setSeasonOn(!seasonOn)}
         />
       )}
 
@@ -536,6 +578,7 @@ export default function App() {
       </main>
 
       {christmas && <WinterScene />}
+      {newYear && <NewYearScene />}
 
       <footer className="app-footer relative z-[1] border-t mt-12 py-6" style={{ borderColor: 'var(--border-main)' }}>
         <p className="text-center text-sm" style={{ color: 'var(--text-faint)' }}>Brads Handy Dandy Protection Calculator — Warranty List Options 6.01</p>

@@ -157,7 +157,9 @@ export function ChristmasCountdown() {
 
 // --- The winter village at the bottom of the page ---
 
-function Tree({ x, y, s = 1, lights = false, star = false, far = false }) {
+// Shared with the New Year's town: `lights` is true for coloured bulbs or
+// 'gold' for warm white and gold ones.
+export function Tree({ x, y, s = 1, lights = false, star = false, far = false }) {
   const tiers = [
     [-22, -8, -34],
     [-17, -24, -48],
@@ -176,7 +178,17 @@ function Tree({ x, y, s = 1, lights = false, star = false, far = false }) {
           />
         </g>
       ))}
-      {lights && (
+      {lights === 'gold' && (
+        <g>
+          <circle cx="-9" cy="-16" r="1.8" fill="#fde68a" className="scene-light" />
+          <circle cx="8" cy="-20" r="1.8" fill="#fffbeb" className="scene-light scene-light-2" />
+          <circle cx="-5" cy="-31" r="1.6" fill="#facc15" className="scene-light scene-light-3" />
+          <circle cx="6" cy="-36" r="1.6" fill="#fffbeb" className="scene-light" />
+          <circle cx="-2" cy="-46" r="1.5" fill="#fde68a" className="scene-light scene-light-2" />
+          <circle cx="15" cy="-12" r="1.8" fill="#facc15" className="scene-light scene-light-3" />
+        </g>
+      )}
+      {lights === true && (
         <g>
           <circle cx="-9" cy="-16" r="2" fill="#ef4444" className="scene-light" />
           <circle cx="8" cy="-20" r="2" fill="#facc15" className="scene-light scene-light-2" />
@@ -197,23 +209,39 @@ function Tree({ x, y, s = 1, lights = false, star = false, far = false }) {
   );
 }
 
-function Snowman({ x, y }) {
+// Shared with the New Year's town, where it wears a party hat and a purple
+// scarf instead of a top hat and a red one.
+export function Snowman({ x, y, partyHat = false }) {
+  const scarf = partyHat ? '#7c3aed' : '#dc2626';
+  const scarfTail = partyHat ? '#6d28d9' : '#b91c1c';
   return (
     <g transform={`translate(${x} ${y})`}>
       <circle cx="0" cy="-16" r="16" className="scene-snowman" />
       <circle cx="0" cy="-40" r="11.5" className="scene-snowman" />
       <circle cx="0" cy="-58" r="8.5" className="scene-snowman" />
-      <rect x="-8" y="-49" width="16" height="4" rx="2" fill="#dc2626" />
-      <rect x="4" y="-48" width="4" height="12" rx="2" fill="#b91c1c" />
+      <rect x="-8" y="-49" width="16" height="4" rx="2" fill={scarf} />
+      <rect x="4" y="-48" width="4" height="12" rx="2" fill={scarfTail} />
       <circle cx="-3" cy="-60" r="1.2" fill="#1f2937" />
       <circle cx="3" cy="-60" r="1.2" fill="#1f2937" />
       <polygon points="0,-57.5 9,-56 0,-55" fill="#f97316" />
       <circle cx="0" cy="-38" r="1.3" fill="#1f2937" />
       <circle cx="0" cy="-32" r="1.3" fill="#1f2937" />
       <circle cx="0" cy="-20" r="1.3" fill="#1f2937" />
-      <rect x="-9" y="-67" width="18" height="2.5" fill="#111827" />
-      <rect x="-6" y="-79" width="12" height="13" fill="#111827" />
-      <rect x="-6" y="-70" width="12" height="2.5" fill="#dc2626" />
+      {partyHat ? (
+        <g transform="rotate(-12 0 -66)">
+          <polygon points="-7,-65 7,-65 0,-86" fill="#7c3aed" />
+          <polygon points="-4.6,-72 4.6,-72 3.3,-76 -3.3,-76" fill="#facc15" />
+          <polygon points="-2.4,-79.5 2.4,-79.5 1.2,-82.5 -1.2,-82.5" fill="#facc15" />
+          <circle cx="0" cy="-87" r="2.6" fill="#facc15" />
+          <rect x="-8" y="-66.5" width="16" height="2.5" rx="1.2" fill="#facc15" />
+        </g>
+      ) : (
+        <>
+          <rect x="-9" y="-67" width="18" height="2.5" fill="#111827" />
+          <rect x="-6" y="-79" width="12" height="13" fill="#111827" />
+          <rect x="-6" y="-70" width="12" height="2.5" fill="#dc2626" />
+        </>
+      )}
       <line x1="-11" y1="-42" x2="-24" y2="-52" stroke="#5b3a1e" strokeWidth="2" strokeLinecap="round" />
       <line x1="11" y1="-42" x2="23" y2="-50" stroke="#5b3a1e" strokeWidth="2" strokeLinecap="round" />
     </g>

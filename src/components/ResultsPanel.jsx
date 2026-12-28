@@ -4,6 +4,7 @@ import { generateComparisonPDF } from '../utils/pdfExport';
 import { analyzeBracketProximity, calculateAll, calculateIndividual } from '../utils/calculator';
 import { homeVisibility } from '../utils/displaySettings';
 import { ChristmasBow } from './ChristmasDecor';
+import { NewYearCardDecor } from './NewYearDecor';
 
 function formatPrice(price) {
   if (price === null || price === undefined) return '—';
@@ -614,9 +615,11 @@ function BestMixCard({ result, cheapestPrice, originalResult, save3Active, years
 
   return (
     <div className={`result-card relative overflow-hidden ${displayIsBest ? 'result-card-best border-emerald-500/40' : ''} ${turboActive ? 'turbo-active' : ''}`}>
-      {/* A wreath and bow, shown only with the Christmas theme */}
+      {/* Seasonal touches, each shown only with its theme: a wreath and bow
+          for Christmas, a gold frame and champagne for New Year's */}
       <span className="xmas-wreath" aria-hidden="true" />
       <ChristmasBow />
+      <NewYearCardDecor />
 
       {/* Turbo active subtle bolt in background */}
       {turboActive && !turboLoading && (

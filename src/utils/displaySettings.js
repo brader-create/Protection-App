@@ -58,9 +58,30 @@ export const APPLIANCE_LAYOUTS = [
   { key: 'cells', label: 'Cells', hint: 'Side by side, up to 4 across depending on how many' },
 ];
 
+// Seasonal themes, collected through the year. The one chosen here is what
+// the theme button at the top of the page switches on and off. Looks only:
+// pricing is the same whichever is on. Add new ones to the end.
+export const SEASONAL_THEMES = [
+  {
+    key: 'newyear',
+    label: 'New Year’s',
+    icon: '🎆',
+    summary: 'Fireworks, a live countdown to midnight, confetti and a snowy town',
+    swatch: 'linear-gradient(135deg, #0f0c29, #302b63 55%, #b45309)',
+  },
+  {
+    key: 'christmas',
+    label: 'Christmas',
+    icon: '🎄',
+    summary: 'Falling snow, twinkling lights, holly, a Santa hat and a winter village',
+    swatch: 'linear-gradient(135deg, #7f1d1d, #b91c1c 50%, #14532d)',
+  },
+];
+
 export const DEFAULT_SETTINGS = {
   homeMode: 'advanced',
   applianceLayout: 'rows',
+  seasonalTheme: 'newyear',
   pdfApplianceStyle: 'full',
   ...Object.fromEntries(PDF_COMPARE_OPTIONS.map((option) => [option.key, true])),
   // % of appliance cost, % per year and savings against Individual on the PDF.
@@ -83,6 +104,9 @@ export function loadSettings() {
     }
     if (!APPLIANCE_LAYOUTS.some((layout) => layout.key === settings.applianceLayout)) {
       settings.applianceLayout = DEFAULT_SETTINGS.applianceLayout;
+    }
+    if (!SEASONAL_THEMES.some((theme) => theme.key === settings.seasonalTheme)) {
+      settings.seasonalTheme = DEFAULT_SETTINGS.seasonalTheme;
     }
     if (!PDF_APPLIANCE_STYLES.some((style) => style.key === settings.pdfApplianceStyle)) {
       settings.pdfApplianceStyle = DEFAULT_SETTINGS.pdfApplianceStyle;
