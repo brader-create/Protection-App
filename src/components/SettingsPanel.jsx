@@ -1,4 +1,4 @@
-import { HOME_MODES, APPLIANCE_LAYOUTS, PDF_APPLIANCE_STYLES, PDF_COMPARE_OPTIONS } from '../utils/displaySettings';
+import { HOME_MODES, APPLIANCE_LAYOUTS, PDF_APPLIANCE_STYLES, PDF_COMPARE_OPTIONS, SEASONAL_THEMES } from '../utils/displaySettings';
 
 function GroupHeading({ title, subtitle }) {
   return (
@@ -61,8 +61,9 @@ function SwitchRow({ label, hint, on, onToggle }) {
   );
 }
 
-export default function SettingsPanel({ settings, onChange, onReset, onClose, essentialCount = 0 }) {
+export default function SettingsPanel({ settings, onChange, onReset, onClose, essentialCount = 0, seasonOn = false, onToggleSeason }) {
   const comparedCount = PDF_COMPARE_OPTIONS.filter((option) => settings[option.key] !== false).length;
+  const chosenTheme = SEASONAL_THEMES.find((theme) => theme.key === settings.seasonalTheme) ?? SEASONAL_THEMES[0];
   const applianceStyle = PDF_APPLIANCE_STYLES.find((style) => style.key === settings.pdfApplianceStyle);
 
   return (
@@ -95,6 +96,59 @@ export default function SettingsPanel({ settings, onChange, onReset, onClose, es
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+        </div>
+
+        {/* Seasonal themes: pick one; the button at the top switches it on and off */}
+        <div className="px-5 pt-5 pb-5 border-b" style={{ borderColor: 'var(--border-main)' }}>
+          <GroupHeading title="Seasonal theme" subtitle="Switched on and off with the button at the top of the page. Looks only, pricing is the same." />
+          <div role="radiogroup" aria-label="Seasonal theme" className="grid gap-2 sm:grid-cols-2">
+            {SEASONAL_THEMES.map((theme) => {
+              const selected = settings.seasonalTheme === theme.key;
+              return (
+                <button
+                  key={theme.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => onChange('seasonalTheme', theme.key)}
+                  className={`w-full flex items-center gap-3 text-left rounded-xl p-3 border-2 transition-all ${
+                    selected ? 'border-blue-500 bg-blue-500/10' : 'hover:border-slate-500'
+                  }`}
+                  style={!selected ? { borderColor: 'var(--border-main)', background: 'var(--bg-card-inner)' } : {}}
+                >
+                  <span
+                    className="w-11 h-11 rounded-lg flex items-center justify-center text-xl shrink-0 shadow-inner"
+                    style={{ background: theme.swatch }}
+                    aria-hidden="true"
+                  >
+                    {theme.icon}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {theme.label}
+                      {selected && seasonOn && <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-emerald-400">On</span>}
+                    </span>
+                    <span className="block text-xs mt-0.5" style={{ color: 'var(--text-faint)' }}>{theme.summary}</span>
+                  </span>
+                  <span
+                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-blue-500' : 'border-slate-500'}`}
+                  >
+                    {selected && <span className="w-2 h-2 rounded-full bg-blue-500" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {onToggleSeason && (
+            <div className="mt-3">
+              <SwitchRow
+                label={`Show the ${chosenTheme.label} theme`}
+                hint="The same as the button at the top of the page"
+                on={seasonOn}
+                onToggle={onToggleSeason}
+              />
+            </div>
+          )}
         </div>
 
         <div className="px-5 py-5 grid gap-8 sm:grid-cols-2">
